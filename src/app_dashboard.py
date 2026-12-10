@@ -99,7 +99,7 @@ def load_hba1c_data(db_path: Path, scope: str) -> pd.DataFrame:
 
 
 def build_hba1c_chart(df: pd.DataFrame) -> alt.LayerChart:
-    """Build an Altair histogram of HbA1c (%) with clinical ADA reference thresholds."""
+    """Build an Altair vertical histogram of HbA1c (%) with clinical ADA reference thresholds."""
     binned = df.copy()
     step = 0.5
     binned["bin_start"] = (binned["hba1c_pct"] // step) * step
@@ -108,22 +108,34 @@ def build_hba1c_chart(df: pd.DataFrame) -> alt.LayerChart:
         binned.groupby(["bin_start", "bin_end", "grupo"], as_index=False)
         .size()
         .rename(columns={"size": "contagem"})
+        .sort_values(["bin_start", "grupo"])
     )
+    agg["y1"] = agg.groupby("bin_start")["contagem"].cumsum()
+    agg["y0"] = agg["y1"] - agg["contagem"]
     agg["faixa"] = agg.apply(
         lambda r: f"{r['bin_start']:.1f}% – {r['bin_end']:.1f}%", axis=1
     )
 
+    x_min = float(agg["bin_start"].min())
+    x_max = float(agg["bin_end"].max())
+    y_max = int(agg["y1"].max())
+
     histogram = (
         alt.Chart(agg)
-        .mark_bar(opacity=0.88, stroke="white", strokeWidth=1)
+        .mark_rect(opacity=0.88, stroke="white", strokeWidth=1)
         .encode(
             x=alt.X(
                 "bin_start:Q",
                 title="HbA1c (%)",
-                scale=alt.Scale(zero=False),
+                scale=alt.Scale(domain=[x_min, x_max], nice=False),
             ),
             x2=alt.X2("bin_end:Q"),
-            y=alt.Y("contagem:Q", title="Número de medições"),
+            y=alt.Y(
+                "y0:Q",
+                title="Número de medições",
+                scale=alt.Scale(domain=[0, y_max + 4]),
+            ),
+            y2=alt.Y2("y1:Q"),
             color=alt.Color("grupo:N", title="Estrato clínico"),
             tooltip=[
                 alt.Tooltip("faixa:N", title="Faixa HbA1c"),
@@ -149,7 +161,7 @@ def build_hba1c_chart(df: pd.DataFrame) -> alt.LayerChart:
         )
     )
 
-    return (histogram + rules).properties(height=360).interactive()
+    return (histogram + rules).properties(height=360)
 
 
 def filter_person_table(df: pd.DataFrame) -> pd.DataFrame:
