@@ -12,6 +12,7 @@ dependencies = [
     "pyarrow",
     "pandas",
     "dbt-duckdb",
+    "streamlit",
 ]
 
 [project.optional-dependencies]

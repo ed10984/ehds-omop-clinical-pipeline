@@ -4,13 +4,13 @@
 
 > **Resumen Ejecutivo (Español)**
 >
-> Este proyecto implementa un pipeline de ingeniería de datos clínicos de extremo a extremo diseñado bajo los principios del **Espacio Europeo de Datos Sanitarios (EHDS)** y el cumplimiento del **RGPD (GDPR)** para el uso secundario de datos de salud. A partir de registros clínicos sintéticos con esquema oficial **Synthea** (SNOMED-CT, RxNorm y LOINC), la arquitectura Medallion aplica **pseudonimización determinista (SHA-256 con salt)** y eliminación estricta de PII en la capa **Bronze (Parquet)**, estandariza los datos al modelo común **OMOP CDM v5.4** mediante **dbt Core + DuckDB** en la capa **Silver** con auditoría de calidad clínica estilo **OHDSI DQD** (aislando anomalías en tablas de **cuarentena** sin pérdida silenciosa de datos) y expone cohortes analíticas de **Real-World Evidence (RWE)** en la capa **Gold** (cohorte de Diabetes Mellitus Tipo 2 con último valor de HbA1c y conteo de medicación activa). Todo el ciclo está automatizado con `Makefile`, `pytest`, `ruff` y **GitHub Actions CI**.
+> Este proyecto implementa un pipeline de ingeniería de datos clínicos de extremo a extremo diseñado bajo los principios del **Espacio Europeo de Datos Sanitarios (EHDS)** y el cumplimiento del **RGPD (GDPR)** para el uso secundario de datos de salud. A partir de registros clínicos sintéticos con esquema oficial **Synthea** (SNOMED-CT, RxNorm y LOINC), la arquitectura Medallion aplica **pseudonimización determinista (SHA-256 con salt)** y eliminación estricta de PII en la capa **Bronze (Parquet)**, estandariza los datos al modelo común **OMOP CDM v5.4** mediante **dbt Core + DuckDB** en la capa **Silver** con auditoría de calidad clínica estilo **OHDSI DQD** (aislando anomalías en tablas de **cuarentena** sin pérdida silenciosa de datos), expone cohortes analíticas de **Real-World Evidence (RWE)** en la capa **Gold** (cohorte de Diabetes Mellitus Tipo 2 con último valor de HbA1c y conteo de medicación activa) y ofrece un **dashboard interactivo en Streamlit** conectado directamente a DuckDB. Todo el ciclo está automatizado con `Makefile`, `pytest`, `ruff` y **GitHub Actions CI**.
 
 ---
 
 ## Overview
 
-**`ehds-omop-clinical-pipeline`** is a production-styled healthcare data engineering pipeline built with **Python**, **DuckDB**, **Apache Parquet**, **dbt Core (`dbt-duckdb`)**, and **pytest**.
+**`ehds-omop-clinical-pipeline`** is a production-styled healthcare data engineering pipeline built with **Python**, **DuckDB**, **Apache Parquet**, **dbt Core (`dbt-duckdb`)**, **Streamlit**, and **pytest**.
 
 It demonstrates how raw Electronic Health Record (EHR) exports can be transformed safely, reproducibly, and transparently into **OMOP CDM v5.4** and **Real-World Evidence (RWE)** research cohorts while enforcing privacy-by-design (**GDPR / RGPD**) and clinical data quality governance (**OHDSI Data Quality Dashboard** standards).
 
@@ -22,11 +22,12 @@ It demonstrates how raw Electronic Health Record (EHR) exports can be transforme
 | Analytical Engine & Warehouse | DuckDB (`data/warehouse/omop_cdm.duckdb`) |
 | Transformation & Vocabulary Mapping | dbt Core + `dbt-duckdb` (OMOP CDM v5.4, SNOMED-CT, RxNorm, LOINC, UCUM) |
 | Clinical Quality & Testing | `pytest`, dbt generic schema tests, OHDSI DQD singular tests + Quarantine tables |
+| Interactive Clinical Dashboard | Streamlit + Altair (`src/app_dashboard.py`, read-only DuckDB connection) |
 | Automation & CI | `Makefile`, `ruff`, GitHub Actions (`.github/workflows/ci.yml`) |
 
 ---
 
-## Architecture: Raw → Bronze (RGPD) → Silver (OMOP CDM v5.4) → Gold (RWE)
+## Architecture: Raw → Bronze (RGPD) → Silver (OMOP CDM v5.4) → Gold (RWE) → Dashboard
 
 ```mermaid
 flowchart LR
@@ -65,10 +66,25 @@ flowchart LR
         G1["marts_rwe.cohort_diabetes_t2\nT2DM Cohort, Latest HbA1c,\nGlycemic Control & Active Meds"]
     end
 
+    subgraph SERVING["5. Serving Layer (Analytics UI)"]
+        UI["src/app_dashboard.py\nStreamlit Interactive RWE Dashboard\nKPIs, HbA1c Distribution & Table Explorer"]
+    end
+
     RAW --> P
     B --> STG
     CDM --> G1
+    CDM --> UI
+    Q --> UI
+    G1 --> UI
 ```
+
+---
+
+## Dashboard Preview
+
+The interactive Streamlit dashboard (`src/app_dashboard.py`) connects directly to `data/warehouse/omop_cdm.duckdb` in read-only mode, displaying top-level pseudonymized clinical KPIs, an interactive HbA1c distribution histogram with ADA clinical thresholds (`5.7%`, `6.5%`, `7.0%`), and filterable inspectors for `cdm.person`, `cdm.visit_occurrence`, and `marts_rwe.cohort_diabetes_t2`.
+
+![EHDS OMOP CDM v5.4 Clinical RWE Dashboard](docs/images/dashboard_preview.png)
 
 ---
 
@@ -102,12 +118,13 @@ Core OMOP tables anti-join against `quarantine.*`, guaranteeing:
 - **100% passing OHDSI DQD singular tests** (`assert_visit_after_birth.sql` and `assert_measurement_physiological_bounds.sql`) on `cdm.*`
 - Full traceability for clinical data stewards.
 
-### 4. Real-World Evidence (RWE) Gold Cohort
+### 4. Real-World Evidence (RWE) Gold Cohort & Interactive Dashboard
 - **`marts_rwe.cohort_diabetes_t2`**: Analytical table listing OMOP Type 2 Diabetes Mellitus patients (`concept_id = 201826`, SNOMED `44054006`) with:
   - Diagnosis date, demographics, and hypertension comorbidity flag
   - Latest valid HbA1c value (`concept_id = 3004410`, LOINC `4548-4`), date, and longitudinal measurement count
   - ADA/EASD glycemic control tier (`Controlled (<7.0%)`, `Suboptimal (7.0-7.9%)`, `Uncontrolled (>=8.0%)`)
   - Count of active medications (`active_medication_count`) and active Metformin/Insulin therapy flags
+- **`src/app_dashboard.py`**: Interactive Streamlit app querying `data/warehouse/omop_cdm.duckdb` in read-only mode with KPI metrics, HbA1c distribution analytics, interactive table filters, and pseudonymized CSV export.
 
 ---
 
@@ -118,14 +135,19 @@ ehds-omop-clinical-pipeline/
 ├── .github/workflows/ci.yml             # Automated CI: ruff + pytest + dbt build
 ├── Makefile                             # Developer & CI orchestration commands
 ├── pyproject.toml                       # PEP 621 project metadata & dependencies
+├── docs/
+│   └── images/
+│       └── dashboard_preview.png        # Screenshot of the Streamlit RWE dashboard
 ├── data/
 │   ├── raw/                             # Untracked Synthea CSV source files
 │   ├── bronze/                          # Untracked pseudonymized Snappy Parquet files
 │   └── warehouse/                       # Untracked local DuckDB warehouse (omop_cdm.duckdb)
-├── src/ingestion/
-│   ├── generate_sample_synthea.py       # Official Synthea schema generator + 2 DQ anomalies
-│   ├── pseudonymize.py                  # GDPR/RGPD PII stripping & salted SHA-256 hashing
-│   └── ingest_synthea.py                # Idempotent CSV -> Bronze Parquet ingestion
+├── src/
+│   ├── app_dashboard.py                 # Interactive Streamlit dashboard (DuckDB read-only)
+│   └── ingestion/
+│       ├── generate_sample_synthea.py   # Official Synthea schema generator + 2 DQ anomalies
+│       ├── pseudonymize.py              # GDPR/RGPD PII stripping & salted SHA-256 hashing
+│       └── ingest_synthea.py            # Idempotent CSV -> Bronze Parquet ingestion
 ├── dbt_omop/
 │   ├── dbt_project.yml
 │   ├── profiles.yml
@@ -143,7 +165,7 @@ ehds-omop-clinical-pipeline/
 
 ---
 
-## Quickstart
+## How to Run
 
 ### 1. Environment Setup
 ```bash
@@ -177,7 +199,13 @@ make test
 make pipeline
 ```
 
-### 3. Query the Gold RWE Cohort in DuckDB
+### 3. Launch the Interactive Dashboard
+```bash
+make dashboard
+```
+Open **`http://localhost:8501`** in your browser to explore KPIs, the HbA1c distribution chart, and the `person`, `visit_occurrence`, and `cohort_diabetes_t2` tables.
+
+### 4. Query the Gold RWE Cohort Directly in DuckDB
 ```bash
 .venv/bin/python -c "
 import duckdb
