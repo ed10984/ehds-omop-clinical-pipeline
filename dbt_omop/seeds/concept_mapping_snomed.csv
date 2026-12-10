@@ -1,0 +1,42 @@
+domain,source_vocabulary,source_code,source_description,target_concept_id,target_concept_name,target_vocabulary_id
+Gender,Synthea,M,Male,8507,MALE,Gender
+Gender,Synthea,F,Female,8532,FEMALE,Gender
+Race,Synthea,white,White,8527,White,Race
+Race,Synthea,black,Black or African American,8516,Black or African American,Race
+Race,Synthea,asian,Asian,8515,Asian,Race
+Race,Synthea,native,American Indian or Alaska Native,8657,American Indian or Alaska Native,Race
+Race,Synthea,other,Other race,0,No matching concept,None
+Ethnicity,Synthea,hispanic,Hispanic or Latino,38003563,Hispanic or Latino,Ethnicity
+Ethnicity,Synthea,nonhispanic,Not Hispanic or Latino,38003564,Not Hispanic or Latino,Ethnicity
+Visit,Synthea,ambulatory,Ambulatory outpatient visit,9202,Outpatient Visit,Visit
+Visit,Synthea,wellness,Wellness outpatient examination,9202,Outpatient Visit,Visit
+Visit,Synthea,urgentcare,Urgent care outpatient visit,9202,Outpatient Visit,Visit
+Visit,Synthea,emergency,Emergency room visit,9203,Emergency Room Visit,Visit
+Visit,Synthea,inpatient,Inpatient hospital admission,9201,Inpatient Visit,Visit
+Condition,SNOMED,44054006,Diabetes mellitus type 2 (disorder),201826,Type 2 diabetes mellitus,SNOMED
+Condition,SNOMED,59621000,Essential hypertension (disorder),320128,Essential hypertension,SNOMED
+Condition,SNOMED,15777000,Prediabetes (finding),37018196,Prediabetes,SNOMED
+Condition,SNOMED,55822004,Hyperlipidemia (disorder),432867,Hyperlipidemia,SNOMED
+Condition,SNOMED,414916001,Obesity (disorder),433736,Obesity,SNOMED
+Condition,SNOMED,709044004,Chronic kidney disease (disorder),46271022,Chronic kidney disease,SNOMED
+Condition,SNOMED,444814009,Viral sinusitis (disorder),40481087,Viral sinusitis,SNOMED
+Condition,SNOMED,195662009,Acute viral pharyngitis (disorder),4112343,Acute viral pharyngitis,SNOMED
+Condition,SNOMED,10509002,Acute bronchitis (disorder),260139,Acute bronchitis,SNOMED
+Drug,RxNorm,860975,24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet,1503297,metformin,RxNorm
+Drug,RxNorm,847232,3 ML insulin glargine 100 UNT/ML Pen Injector,1502905,insulin glargine,RxNorm
+Drug,RxNorm,314076,Lisinopril 10 MG Oral Tablet,1308216,lisinopril,RxNorm
+Drug,RxNorm,197361,Amlodipine 5 MG Oral Tablet,1332418,amlodipine,RxNorm
+Drug,RxNorm,310798,Hydrochlorothiazide 25 MG Oral Tablet,974166,hydrochlorothiazide,RxNorm
+Drug,RxNorm,617314,Atorvastatin 10 MG Oral Tablet,1545958,atorvastatin,RxNorm
+Drug,RxNorm,313782,Acetaminophen 325 MG Oral Tablet,1125315,acetaminophen,RxNorm
+Measurement,LOINC,4548-4,Hemoglobin A1c/Hemoglobin.total in Blood,3004410,Hemoglobin A1c/Hemoglobin.total in Blood,LOINC
+Measurement,LOINC,8480-6,Systolic Blood Pressure,3004249,Systolic blood pressure,LOINC
+Measurement,LOINC,8462-4,Diastolic Blood Pressure,3012888,Diastolic blood pressure,LOINC
+Measurement,LOINC,39156-5,Body Mass Index,3038553,Body mass index (BMI) [Ratio],LOINC
+Measurement,LOINC,2339-0,Glucose [Mass/volume] in Blood,3000483,Glucose [Mass/volume] in Blood,LOINC
+Measurement,LOINC,2093-3,Cholesterol [Mass/volume] in Serum or Plasma,3027114,Cholesterol [Mass/volume] in Serum or Plasma,LOINC
+Measurement,LOINC,2160-0,Creatinine [Mass/volume] in Serum or Plasma,3016723,Creatinine [Mass/volume] in Serum or Plasma,LOINC
+Unit,UCUM,%,Percent,8554,percent,UCUM
+Unit,UCUM,mm[Hg],Millimeter mercury column,8876,millimeter mercury column,UCUM
+Unit,UCUM,kg/m2,Kilogram per square meter,9531,kilogram per square meter,UCUM
+Unit,UCUM,mg/dL,Milligram per deciliter,8840,milligram per deciliter,UCUM

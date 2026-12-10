@@ -29,6 +29,7 @@ env/
 # Clinical & large data files
 *.parquet
 *.csv
+!dbt_omop/seeds/*.csv
 *.tsv
 *.gz
 *.zip
