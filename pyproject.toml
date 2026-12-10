@@ -20,6 +20,10 @@ dev = [
     "ruff",
 ]
 
+[project.urls]
+Repository = "https://github.com/ed10984/ehds-omop-clinical-pipeline"
+Issues = "https://github.com/ed10984/ehds-omop-clinical-pipeline/issues"
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["src*"]

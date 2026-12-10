@@ -1,5 +1,7 @@
 # EHDS OMOP Clinical Data Pipeline
 
+[![Clinical Pipeline CI](https://github.com/ed10984/ehds-omop-clinical-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/ed10984/ehds-omop-clinical-pipeline/actions/workflows/ci.yml)
+
 > **Resumen Ejecutivo (Español)**
 >
 > Este proyecto implementa un pipeline de ingeniería de datos clínicos de extremo a extremo diseñado bajo los principios del **Espacio Europeo de Datos Sanitarios (EHDS)** y el cumplimiento del **RGPD (GDPR)** para el uso secundario de datos de salud. A partir de registros clínicos sintéticos con esquema oficial **Synthea** (SNOMED-CT, RxNorm y LOINC), la arquitectura Medallion aplica **pseudonimización determinista (SHA-256 con salt)** y eliminación estricta de PII en la capa **Bronze (Parquet)**, estandariza los datos al modelo común **OMOP CDM v5.4** mediante **dbt Core + DuckDB** en la capa **Silver** con auditoría de calidad clínica estilo **OHDSI DQD** (aislando anomalías en tablas de **cuarentena** sin pérdida silenciosa de datos) y expone cohortes analíticas de **Real-World Evidence (RWE)** en la capa **Gold** (cohorte de Diabetes Mellitus Tipo 2 con último valor de HbA1c y conteo de medicación activa). Todo el ciclo está automatizado con `Makefile`, `pytest`, `ruff` y **GitHub Actions CI**.
@@ -145,6 +147,8 @@ ehds-omop-clinical-pipeline/
 
 ### 1. Environment Setup
 ```bash
+git clone https://github.com/ed10984/ehds-omop-clinical-pipeline.git
+cd ehds-omop-clinical-pipeline
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
@@ -190,3 +194,9 @@ Every push and pull request runs `.github/workflows/ci.yml`:
 1. **Static Analysis (`ruff`)**: Enforces clean Python style and imports across `src/` and `tests/`.
 2. **Privacy & Ingestion Suite (`pytest`)**: Verifies SHA-256 determinism, salt handling, strict absence of PII columns and values in Bronze Parquet, cross-table hash integrity, and ingestion idempotency.
 3. **dbt Build (`dbt build`)**: Executes `vocab` seed, `staging` views, `quarantine` audit tables, `cdm` OMOP v5.4 tables, `marts_rwe` Gold cohort, all generic schema tests (`not_null`, `unique`, `relationships`), and both OHDSI DQD clinical plausibility singular tests.
+
+---
+
+## Author
+
+Maintained by **[@ed10984](https://github.com/ed10984)** — Repository: [github.com/ed10984/ehds-omop-clinical-pipeline](https://github.com/ed10984/ehds-omop-clinical-pipeline)
