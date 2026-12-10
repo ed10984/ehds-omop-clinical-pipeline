@@ -1,0 +1,43 @@
+name: Clinical Pipeline CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  validate-pipeline:
+    runs-on: ubuntu-latest
+
+    env:
+      EHDS_PSEUDONYM_SALT: "ci-ephemeral-salt-ehds-omop-pipeline"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install project and development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint Python code (ruff)
+        run: make lint
+
+      - name: Generate synthetic Synthea dataset
+        run: make generate-sample
+
+      - name: Run GDPR Bronze ingestion
+        run: make ingest
+
+      - name: Run privacy and ingestion tests (pytest)
+        run: make test
+
+      - name: Build and test OMOP CDM v5.4 + RWE marts (dbt build)
+        run: make dbt-build

@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: stg_synthea__patients
+    description: "Pseudonymized Synthea patients read from Bronze Parquet."
+  - name: stg_synthea__encounters
+    description: "Pseudonymized Synthea clinical encounters read from Bronze Parquet."
+  - name: stg_synthea__conditions
+    description: "Pseudonymized Synthea patient diagnoses/conditions read from Bronze Parquet."
+  - name: stg_synthea__medications
+    description: "Pseudonymized Synthea medication prescriptions read from Bronze Parquet."
+  - name: stg_synthea__observations
+    description: "Pseudonymized Synthea clinical observations and vitals read from Bronze Parquet."

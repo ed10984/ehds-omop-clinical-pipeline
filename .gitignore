@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.installed.cfg
+build/
+dist/
+wheels/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# DuckDB databases & temporary files
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp
+
+# Clinical & large data files
+*.parquet
+*.csv
+*.tsv
+*.gz
+*.zip
+data/raw/*
+data/bronze/*
+data/warehouse/*
+!data/raw/.gitkeep
+!data/bronze/.gitkeep
+!data/warehouse/.gitkeep
+
+# dbt Core artifacts
+dbt_omop/target/
+dbt_omop/dbt_packages/
+dbt_omop/logs/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: cohort_diabetes_t2
+    description: "Real-World Evidence (RWE) Gold cohort of Type 2 Diabetes Mellitus patients with latest valid HbA1c, glycemic control tier, comorbidities, and active medication count."
+    columns:
+      - name: person_id
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('person')
+                field: person_id
+      - name: diabetes_diagnosis_date
+        data_tests:
+          - not_null
+      - name: glycemic_control_category
+        data_tests:
+          - not_null
+      - name: active_medication_count
+        data_tests:
+          - not_null

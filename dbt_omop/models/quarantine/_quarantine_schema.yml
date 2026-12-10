@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: quarantine_invalid_visits
+    description: "Audit table holding encounters quarantined due to temporal plausibility violations (OHDSI DQD plausibleDuringLife)."
+    columns:
+      - name: encounter_id
+        data_tests:
+          - not_null
+          - unique
+      - name: patient_hash_id
+        data_tests:
+          - not_null
+      - name: quarantine_reason
+        data_tests:
+          - not_null
+      - name: dqd_check_name
+        data_tests:
+          - not_null
+
+  - name: quarantine_invalid_measurements
+    description: "Audit table holding clinical measurements quarantined due to physiological bound violations (OHDSI DQD plausibleValueRange)."
+    columns:
+      - name: patient_hash_id
+        data_tests:
+          - not_null
+      - name: encounter_id
+        data_tests:
+          - not_null
+      - name: measurement_concept_id
+        data_tests:
+          - not_null
+      - name: quarantine_reason
+        data_tests:
+          - not_null
+      - name: dqd_check_name
+        data_tests:
+          - not_null

@@ -1,0 +1,47 @@
+name: 'dbt_omop'
+version: '1.0.0'
+config-version: 2
+
+profile: 'dbt_omop'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  bronze_dir: "{{ env_var('EHDS_BRONZE_DIR', '../data/bronze') }}"
+
+seeds:
+  dbt_omop:
+    +schema: vocab
+    concept_mapping_snomed:
+      +column_types:
+        domain: varchar
+        source_vocabulary: varchar
+        source_code: varchar
+        source_description: varchar
+        target_concept_id: integer
+        target_concept_name: varchar
+        target_vocabulary_id: varchar
+
+models:
+  dbt_omop:
+    staging:
+      +materialized: view
+      +schema: staging
+    quarantine:
+      +materialized: table
+      +schema: quarantine
+    omop_cdm:
+      +materialized: table
+      +schema: cdm
+    marts_rwe:
+      +materialized: table
+      +schema: marts_rwe

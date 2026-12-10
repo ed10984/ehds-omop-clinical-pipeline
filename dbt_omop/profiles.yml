@@ -1,0 +1,7 @@
+dbt_omop:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('OMOP_DUCKDB_PATH', '../data/warehouse/omop_cdm.duckdb') }}"
+      threads: 4
